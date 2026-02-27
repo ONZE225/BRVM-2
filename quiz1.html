@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>11 — Quiz</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="quiz" class="app-bg">
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top nav-glass">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">
+        <span class="brand-dot"></span>
+        11
+      </a>
+      <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-sm btn-outline-info rounded-pill" id="backToFormation" href="formation1.html?id=1">
+          <i class="fa-solid fa-arrow-left me-2"></i>
+          Retour
+        </a>
+        <a class="btn btn-sm btn-outline-light rounded-pill" href="index.html#dashboard">
+          <i class="fa-solid fa-gauge-high me-2"></i>
+          Dashboard
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top:90px; padding-bottom:60px;">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card p-4 p-md-5 reveal">
+          <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="pill" id="quizNumber">Quiz #1</span>
+                <span class="pill" style="background: rgba(37,209,138,.08);">Score auto</span>
+              </div>
+              <h1 class="h3 fw-bold mb-1" id="quizTitle">Quiz BRVM</h1>
+              <div class="text-secondary" id="quizSubtitle">Réponds aux questions puis valide.</div>
+            </div>
+            <div class="stat-icon" style="width:54px;height:54px; border-radius:18px;"><i class="fa-solid fa-clipboard-question"></i></div>
+          </div>
+
+          <div class="mt-4">
+            <div class="d-flex justify-content-between small text-secondary">
+              <span>Progression</span>
+              <span id="progressText">0/0</span>
+            </div>
+            <div class="progress mt-2">
+              <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="mt-4" id="quizArea"></div>
+
+          <div class="mt-4 d-flex flex-wrap gap-2">
+            <button id="prevBtn" class="btn btn-outline-info rounded-pill" disabled>
+              <i class="fa-solid fa-chevron-left me-2"></i>
+              Précédent
+            </button>
+            <button id="nextBtn" class="btn btn-primary rounded-pill">
+              Suivant
+              <i class="fa-solid fa-chevron-right ms-2"></i>
+            </button>
+            <button id="finishBtn" class="btn btn-success rounded-pill d-none">
+              <i class="fa-solid fa-flag-checkered me-2"></i>
+              Terminer
+            </button>
+          </div>
+
+          <div id="resultArea" class="mt-4 d-none"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js?v=20250225"></script>
+  <script>
+    (function(){
+      const params = new URLSearchParams(location.search);
+      const formationId = Number(params.get('id') || 1);
+
+      // Système de turnstile - vérifier l'accès
+      if (window.BRVM11 && window.BRVM11.checkFormationAccess) {
+        if (!window.BRVM11.checkFormationAccess(formationId)) {
+          return; // La fonction gère la redirection
+        }
+      }
+
+      const data = window.BRVM11?.formationsData?.() || [];
+      const item = data.find(x => x.id === formationId) || data[0];
+
+      const $ = (sel) => document.querySelector(sel);
+
+      $('#quizNumber').textContent = `Quiz #${formationId}`;
+      $('#quizTitle').textContent = item ? `Quiz — ${item.title}` : 'Quiz BRVM';
+      $('#backToFormation').href = `formation1.html?id=${encodeURIComponent(formationId)}`;
+      document.title = `11 — Quiz ${formationId}`;
+
+      // Banque de questions (1 quiz par formation)
+      const bank = {
+        1: [
+          { q: "La BRVM est :", options: ["Une bourse regionale", "Une banque centrale", "Un ministere"], answerIndex: 0 },
+          { q: "La BRVM concerne principalement :", options: ["L'UEMOA", "L'Union Europeenne", "L'ASEAN"], answerIndex: 0 },
+          { q: "Acheter une action signifie :", options: ["Detenir une part d'entreprise", "Payer un impots", "Acheter un produit"], answerIndex: 0 },
+          { q: "Un dividende est :", options: ["Une part de benefice distribuee", "Une amende", "Une taxe"], answerIndex: 0 },
+          { q: "Une cotation correspond a :", options: ["Le prix d'un titre", "Le nom d'une societe", "Le capital social"], answerIndex: 0 }
+        ],
+        2: [
+          { q: "L'UEMOA est composee de :", options: ["8 pays", "5 pays", "12 pays"], answerIndex: 0 },
+          { q: "La BRVM est une bourse :", options: ["Regionale", "Communale", "Universitaire"], answerIndex: 0 },
+          { q: "Un investisseur diversifie pour :", options: ["Reduire le risque", "Payer plus de frais", "Eviter les dividendes"], answerIndex: 0 },
+          { q: "Une action represente :", options: ["Une part d'entreprise", "Un pret automatique", "Une assurance"], answerIndex: 0 },
+          { q: "Le marche financier sert a :", options: ["Financer les entreprises", "Remplacer les banques", "Fixer les taxes"], answerIndex: 0 }
+        ],
+        3: [
+          { q: "Le SGI (Societe de Gestion et d'Intermediation) sert a :", options: ["Passer des ordres", "Imprimer des billets", "Controler la meteo"], answerIndex: 0 },
+          { q: "Le regulateur a pour role principal :", options: ["Surveiller et proteger le marche", "Fixer le prix de toutes les actions", "Distribuer les dividendes"], answerIndex: 0 },
+          { q: "Un ordre de bourse peut etre :", options: ["Achat ou vente", "Seulement achat", "Seulement vente"], answerIndex: 0 },
+          { q: "La liquidite d'un titre signifie :", options: ["Facilite a acheter/vendre", "Taux d'impot", "Nom de la societe"], answerIndex: 0 },
+          { q: "Le carnet d'ordres affiche :", options: ["Offres et demandes", "Les salaires", "Les impots"], answerIndex: 0 }
+        ],
+        4: [
+          { q: "Pour acheter une action, tu as besoin :", options: ["D'un compte titres", "D'un permis de conduire", "D'un diplome"], answerIndex: 0 },
+          { q: "Un ordre au marche signifie :", options: ["Execution au meilleur prix disponible", "Prix fixe garanti", "Ordre refuse"], answerIndex: 0 },
+          { q: "Un ordre limite signifie :", options: ["Prix maximum (achat) / minimum (vente)", "Aucun prix", "Toujours execute"], answerIndex: 0 },
+          { q: "Les frais de courtage sont :", options: ["Des frais de transaction", "Des impots municipaux", "Des dividendes"], answerIndex: 0 },
+          { q: "Avant d'acheter, il faut :", options: ["Comprendre le risque", "Ignorer le prix", "Eviter les informations"], answerIndex: 0 }
+        ],
+        5: [
+          { q: "Un dividende est verse :", options: ["Si l'entreprise decide", "Tous les jours", "Obligatoirement chaque mois"], answerIndex: 0 },
+          { q: "Rendement du dividende =", options: ["Dividende / Prix", "Prix / Dividende", "Dividende + Prix"], answerIndex: 0 },
+          { q: "La date de detachement sert a :", options: ["Determiner qui recoit le dividende", "Fixer l'impot", "Changer le nom de la societe"], answerIndex: 0 },
+          { q: "Un dividende peut etre :", options: ["En cash ou en actions", "Seulement en or", "Seulement en dollars"], answerIndex: 0 },
+          { q: "Une entreprise peut ne pas verser de dividende si :", options: ["Elle reinvestit", "Elle est cotee", "Elle a un logo bleu"], answerIndex: 0 }
+        ],
+        6: [
+          { q: "La cotation correspond au :", options: ["Prix du titre", "Nom du DG", "Nombre d'employes"], answerIndex: 0 },
+          { q: "Variation (%) indique :", options: ["Evolution du prix", "Impots", "Dividende futur garanti"], answerIndex: 0 },
+          { q: "Volume indique :", options: ["Quantite echangee", "Capital", "Dette"], answerIndex: 0 },
+          { q: "Plus le spread est faible, plus :", options: ["Le titre est liquide", "Le titre est ferme", "Le titre est taxe"], answerIndex: 0 },
+          { q: "Le plus haut / plus bas correspond :", options: ["Aux extremes de prix sur une periode", "Aux salaires", "Aux taxes"], answerIndex: 0 }
+        ],
+        7: [
+          { q: "Un indice boursier mesure :", options: ["La performance d'un ensemble de titres", "Les impots", "La meteo"], answerIndex: 0 },
+          { q: "BRVM Composite est :", options: ["Un indice large", "Une taxe", "Une entreprise"], answerIndex: 0 },
+          { q: "Si l'indice monte, cela signifie souvent :", options: ["Marche en hausse", "Marche ferme", "Dividende garanti"], answerIndex: 0 },
+          { q: "Un indice peut etre :", options: ["Pondere", "Inutile", "Interdit"], answerIndex: 0 },
+          { q: "Suivre un indice aide a :", options: ["Comparer ses performances", "Eviter les informations", "Fixer les taxes"], answerIndex: 0 }
+        ],
+        8: [
+          { q: "L'analyse fondamentale se base sur :", options: ["Les finances et l'activite", "Les couleurs", "Les rumeurs"], answerIndex: 0 },
+          { q: "Le chiffre d'affaires represente :", options: ["Les ventes", "Les dettes", "Les dividendes"], answerIndex: 0 },
+          { q: "Le benefice net represente :", options: ["Le resultat apres charges", "Le volume", "Le prix"], answerIndex: 0 },
+          { q: "Un PER faible peut indiquer :", options: ["Sous-valorisation (selon contexte)", "Prix garanti", "Dividende obligatoire"], answerIndex: 0 },
+          { q: "Le bilan contient :", options: ["Actifs et passifs", "Meteo et saison", "Logo et slogan"], answerIndex: 0 }
+        ],
+        9: [
+          { q: "L'analyse technique utilise :", options: ["Des graphiques", "Des impots", "Des diplomas"], answerIndex: 0 },
+          { q: "Une tendance haussiere :", options: ["Fait des sommets de plus en plus hauts", "Fait des sommets identiques", "Baisse toujours"], answerIndex: 0 },
+          { q: "Support / resistance sont :", options: ["Des zones de prix", "Des taxes", "Des dividendes"], answerIndex: 0 },
+          { q: "RSI est :", options: ["Un indicateur", "Une entreprise", "Une banque"], answerIndex: 0 },
+          { q: "Un volume en hausse peut confirmer :", options: ["Un mouvement de prix", "La meteo", "Le taux d'impot"], answerIndex: 0 }
+        ],
+        10: [
+          { q: "Gerer le risque signifie :", options: ["Limiter les pertes", "Ignorer le marche", "Acheter sans plan"], answerIndex: 0 },
+          { q: "Stop-loss sert a :", options: ["Sortir si le prix baisse", "Garantir un gain", "Payer moins de frais"], answerIndex: 0 },
+          { q: "Diversifier permet de :", options: ["Reduire le risque global", "Augmenter le risque", "Supprimer les frais"], answerIndex: 0 },
+          { q: "Le risque principal en bourse est :", options: ["La perte en capital", "Le Wi-Fi", "Le clavier"], answerIndex: 0 },
+          { q: "Une bonne gestion du risque inclut :", options: ["Taille de position", "Hasard", "Rumeurs"], answerIndex: 0 }
+        ],
+        11: [
+          { q: "Une IPO est :", options: ["Introduction en bourse", "Indice", "Interet"], answerIndex: 0 },
+          { q: "Pourquoi une entreprise fait une IPO ?", options: ["Lever des fonds", "Changer de logo", "Eviter les investisseurs"], answerIndex: 0 },
+          { q: "Le prospectus contient :", options: ["Informations cle", "Meteo", "Recettes"], answerIndex: 0 },
+          { q: "Participer a une IPO peut impliquer :", options: ["Un risque", "Gain garanti", "Aucun cout"], answerIndex: 0 },
+          { q: "Le prix d'introduction est :", options: ["Fixe avant cotation", "Toujours variable", "Interdit"], answerIndex: 0 }
+        ],
+        12: [
+          { q: "Le compte de resultat montre :", options: ["Revenus et charges", "Actifs et passifs", "Volume de marche"], answerIndex: 0 },
+          { q: "Le cash-flow indique :", options: ["Entrees/sorties de tresorerie", "Couleur du logo", "Nom du DG"], answerIndex: 0 },
+          { q: "Le bilan sert a voir :", options: ["Situation financiere", "La meteo", "Le cours de change"], answerIndex: 0 },
+          { q: "Une marge est :", options: ["Benefice / ventes", "Ventes / benefice", "Dette / ventes"], answerIndex: 0 },
+          { q: "Des dettes elevees peuvent :", options: ["Augmenter le risque", "Garantir un dividende", "Baisser les frais"], answerIndex: 0 }
+        ],
+        13: [
+          { q: "Une strategie peut etre :", options: ["Long terme", "Sans objectif", "Sans risque"], answerIndex: 0 },
+          { q: "DCA signifie :", options: ["Acheter regulierement", "Vendre tout", "Eviter les infos"], answerIndex: 0 },
+          { q: "Horizon d'investissement =", options: ["Duree prevue", "Nom du titre", "Taux d'impot"], answerIndex: 0 },
+          { q: "Rebalancement sert a :", options: ["Revenir a l'allocation cible", "Supprimer les frais", "Fixer le prix"], answerIndex: 0 },
+          { q: "Une strategie doit inclure :", options: ["Regles", "Hasard", "Rumeurs"], answerIndex: 0 }
+        ],
+        14: [
+          { q: "La fiscalite concerne :", options: ["Les impots et taxes", "La meteo", "Le logo"], answerIndex: 0 },
+          { q: "Selon le pays, les dividendes peuvent etre :", options: ["Imposes", "Toujours gratuits", "Interdits"], answerIndex: 0 },
+          { q: "Un document utile pour l'impot :", options: ["Releve/attestation", "Menu", "CV"], answerIndex: 0 },
+          { q: "La regle la plus importante est :", options: ["Se renseigner localement", "Ignorer la loi", "Ne rien declarer"], answerIndex: 0 },
+          { q: "La fiscalite peut impacter :", options: ["Le rendement net", "La couleur", "Le volume"], answerIndex: 0 }
+        ],
+        15: [
+          { q: "Un simulateur sert a :", options: ["Tester des scenarios", "Garantir un gain", "Eviter les calculs"], answerIndex: 0 },
+          { q: "Interet compose signifie :", options: ["Interet sur interet", "Interet fixe", "Interet negatif"], answerIndex: 0 },
+          { q: "Plus la duree est longue, plus :", options: ["L'effet compose est fort", "Le prix est fixe", "Le risque disparait"], answerIndex: 0 },
+          { q: "Le rendement attendu est :", options: ["Une estimation", "Une garantie", "Une taxe"], answerIndex: 0 },
+          { q: "Simuler aide a :", options: ["Planifier", "Deviner", "Copier"], answerIndex: 0 }
+        ]
+      };
+
+      // Sécuriser le chargement des questions
+      let questions = [];
+      if (bank[formationId] && bank[formationId].length > 0) {
+        questions = bank[formationId];
+      } else {
+        console.warn('Banque de questions vide pour ID', formationId, '→ utilisation fallback');
+        questions = bank[1]; // Fallback sur formation 1
+      }
+
+      console.log('Questions chargées:', questions.length); // Debug
+
+      let index = 0;
+      const answers = new Array(questions.length).fill(null);
+
+      function renderProgress() {
+        const total = questions.length;
+        const current = index + 1;
+        const done = answers.filter(x => x !== null).length;
+        
+        console.log('renderProgress — index:', index, 'current:', current, 'total:', total, 'done:', done);
+        
+        if ($('#progressText')) {
+          $('#progressText').textContent = `${current}/${total}`;
+        }
+        if ($('#progressBar')) {
+          const pct = Math.round((current / total) * 100);
+          $('#progressBar').style.width = `${pct}%`;
+        }
+        if ($('#quizSubtitle')) {
+          $('#quizSubtitle').textContent = `Question ${current} sur ${total} • Répondu: ${done}/${total}`;
+        }
+      }
+
+      function renderQuestion() {
+        const q = questions[index];
+        const chosen = answers[index];
+
+        console.log('renderQuestion — index:', index, 'question:', q.q.substring(0, 30) + '...');
+
+        let optionsHtml = '';
+        for (let i = 0; i < q.options.length; i++) {
+          const active = (chosen === i) ? 'border border-info' : '';
+          optionsHtml += `
+            <button type="button" class="btn btn-outline-light text-start rounded-4 ${active}" data-index="${i}">
+              <span class="me-2 text-info fw-semibold">${String.fromCharCode(65 + i)}.</span>
+              ${window.BRVM11.escapeHtml(q.options[i])}
+            </button>
+          `;
+        }
+
+        $('#quizArea').innerHTML = `
+          <div class="mb-3">
+            <div class="h5 fw-semibold">${window.BRVM11.escapeHtml(q.q)}</div>
+            <div id="quizSubtitle" class="text-secondary small"></div>
+          </div>
+          <div class="vstack gap-2" role="group" aria-label="Options">
+            ${optionsHtml}
+          </div>
+        `;
+
+        // Attacher les écouteurs d'événements
+        const buttons = document.querySelectorAll('#quizArea button[data-index]');
+        console.log('Boutons trouvés:', buttons.length, 'pour question', index);
+        
+        buttons.forEach((btn) => {
+          const optionIndex = parseInt(btn.dataset.index);
+          console.log('Attachement événement sur bouton', optionIndex);
+          btn.addEventListener('click', () => {
+            console.log('Clic sur option', optionIndex);
+            selectOption(optionIndex);
+          });
+        });
+
+        renderProgress();
+        updateNavButtons();
+      }
+
+      function selectOption(optionIndex) {
+        answers[index] = optionIndex;
+        renderQuestion();
+        console.log('Option sélectionnée:', optionIndex, 'pour question', index);
+      }
+
+      function updateNavButtons() {
+        $('#prevBtn').disabled = index === 0;
+        const last = index === questions.length - 1;
+
+        $('#nextBtn').classList.toggle('d-none', last);
+        $('#finishBtn').classList.toggle('d-none', !last);
+
+        const canFinish = answers.every(a => a !== null);
+        $('#finishBtn').disabled = !canFinish;
+      }
+
+      function computeScore() {
+        let correct = 0;
+        for (let i = 0; i < questions.length; i++) {
+          if (answers[i] === questions[i].answerIndex) correct++;
+        }
+        return Math.round((correct / questions.length) * 100);
+      }
+
+      function finishQuiz() {
+        const score = computeScore();
+
+        // Sauvegarde score + marquage formation comme terminée
+        const scores = window.BRVM11.getQuizScores();
+        scores[formationId] = score;
+        window.BRVM11.setQuizScores(scores);
+
+        const completed = window.BRVM11.getCompletedSet();
+        completed.add(formationId);
+        window.BRVM11.setCompletedSet(completed);
+
+        // Vérifier si toutes les formations sont terminées
+        if (completed.size >= 15) {
+          setTimeout(() => {
+            if (confirm('🎉 FÉLICITATIONS !\n\nTu viens de terminer ta dernière formation BRVM !\n\nVeux-tu accéder aux formations expertes ?')) {
+              location.href = 'felicitations.html';
+            }
+          }, 2000);
+        }
+
+        $('#resultArea').classList.remove('d-none');
+        $('#resultArea').innerHTML = `
+          <div class="alert-inline success">
+            <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-check me-2"></i>Quiz terminé</div>
+            <div>Ton score : <span class="text-info fw-semibold">${score}%</span></div>
+          </div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <a class="btn btn-primary rounded-pill" href="index.html#dashboard">
+              <i class="fa-solid fa-gauge-high me-2"></i>
+              Voir le dashboard
+            </a>
+            <a class="btn btn-outline-info rounded-pill" href="formation1.html?id=${encodeURIComponent(formationId)}">
+              <i class="fa-solid fa-book-open me-2"></i>
+              Retour à la formation
+            </a>
+          </div>
+        `;
+
+        // Désactive la zone quiz
+        $('#quizArea').innerHTML = '';
+        $('#prevBtn').disabled = true;
+        $('#nextBtn').disabled = true;
+        $('#finishBtn').disabled = true;
+        $('#progressBar').style.width = '100%';
+        $('#progressText').textContent = `${questions.length}/${questions.length}`;
+        $('#quizSubtitle').textContent = 'Terminé';
+      }
+
+      $('#prevBtn').addEventListener('click', () => {
+        if (index > 0) {
+          index--;
+          renderQuestion();
+        }
+      });
+
+      $('#nextBtn').addEventListener('click', () => {
+        if (index < questions.length - 1) {
+          index++;
+          renderQuestion();
+        }
+      });
+
+      $('#finishBtn').addEventListener('click', finishQuiz);
+
+      // Animation reveal
+      const reveals = Array.from(document.querySelectorAll('.reveal'));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      reveals.forEach(el => io.observe(el));
+
+      // Initialisation
+      console.log('Démarrage quiz — questions.length:', questions.length, 'index initial:', index);
+      
+      // Forcer l'index à 0 au cas où
+      index = 0;
+      
+      if (questions.length > 0) {
+        // Attendre que le DOM soit prêt
+        setTimeout(() => {
+          renderQuestion();
+          renderProgress(); // Forcer l'affichage correct au démarrage
+          console.log('Quiz initialisé — index:', index, 'total:', questions.length);
+        }, 100);
+      } else {
+        console.error('Aucune question disponible');
+        $('#quizArea').innerHTML = '<div class="alert alert-danger">Erreur: Aucune question trouvée</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

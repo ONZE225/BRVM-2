@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur d'Investissement BRVM — Formation 15</title>
+<style>
+  :root {
+    --green-dark: #1B5E20;
+    --green-med:  #2E7D32;
+    --green-light:#A5D6A7;
+    --green-bg:   #E8F5E9;
+    --gold:       #F9A825;
+    --gold-light: #FFF8E1;
+    --red:        #C62828;
+    --red-light:  #FFEBEE;
+    --blue:       #0D47A1;
+    --blue-light: #E3F2FD;
+    --gray:       #F5F5F5;
+    --border:     #CCCCCC;
+    --text:       #212121;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f0; color: var(--text); }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-med));
+    color: white; padding: 20px 30px; text-align: center;
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: 1px; }
+  header p  { font-size: 0.9rem; color: var(--green-light); margin-top: 4px; }
+
+  /* TABS */
+  .tabs { display: flex; background: var(--green-dark); border-bottom: 3px solid var(--gold); }
+  .tab  { flex: 1; padding: 12px 10px; text-align: center; color: var(--green-light);
+          font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all .2s;
+          border-right: 1px solid rgba(255,255,255,0.1); }
+  .tab:hover { background: var(--green-med); color: white; }
+  .tab.active { background: var(--gold); color: var(--green-dark); }
+
+  /* PANELS */
+  .panel { display: none; padding: 24px; max-width: 960px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* CARDS */
+  .card { background: white; border-radius: 10px; padding: 20px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--green-dark);
+                border-left: 4px solid var(--gold); padding-left: 10px; margin-bottom: 14px; }
+
+  /* FORM GRID */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 600;
+                      color: var(--green-dark); margin-bottom: 4px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+    border-radius: 6px; font-size: 0.9rem; transition: border .2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--green-med);
+  }
+
+  /* BUTTONS */
+  .btn { padding: 11px 24px; border: none; border-radius: 7px; font-weight: 700;
+         font-size: 0.9rem; cursor: pointer; transition: all .2s; }
+  .btn-primary { background: var(--green-dark); color: white; }
+  .btn-primary:hover { background: var(--green-med); transform: translateY(-1px); }
+  .btn-gold { background: var(--gold); color: var(--green-dark); }
+  .btn-gold:hover { background: #f0a000; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+
+  /* RESULTS */
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+  .result-box { border-radius: 8px; padding: 14px; text-align: center; }
+  .result-box .label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .result-box .value { font-size: 1.3rem; font-weight: 800; }
+  .result-box .sub   { font-size: 0.73rem; margin-top: 3px; opacity: 0.8; }
+  .box-green  { background: var(--green-bg); color: var(--green-dark); }
+  .box-gold   { background: var(--gold-light); color: #7B5800; }
+  .box-red    { background: var(--red-light); color: var(--red); }
+  .box-blue   { background: var(--blue-light); color: var(--blue); }
+  .box-gray   { background: var(--gray); color: #555; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { background: var(--green-dark); color: white; padding: 9px 10px; text-align: center; font-size: 0.78rem; }
+  td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: var(--green-bg); }
+  tr:last-child td { background: var(--gold-light); font-weight: 700; }
+  .pos { color: var(--green-dark); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+
+  /* INFO BOX */
+  .info-box { background: var(--blue-light); border-left: 4px solid var(--blue);
+              border-radius: 6px; padding: 12px 16px; font-size: 0.85rem; color: #1a3a6e; margin: 10px 0; }
+  .warn-box  { background: var(--gold-light); border-left: 4px solid var(--gold);
+               border-radius: 6px; padding: 12px 16px; font-size: 0.85rem; color: #7B5800; margin: 10px 0; }
+
+  /* STEP DISPLAY */
+  .step { background: var(--gray); border-radius: 6px; padding: 10px 14px; margin: 6px 0;
+          font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; }
+  .step .step-label { font-weight: 600; color: var(--green-dark); }
+  .step .step-calc  { font-family: monospace; color: #333; }
+  .step .step-result{ font-weight: 800; color: var(--green-dark); }
+
+  /* PORTFOLIO ROWS */
+  .portfolio-entry { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 40px;
+                     gap: 8px; align-items: center; padding: 8px;
+                     border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: white; }
+  .portfolio-entry input, .portfolio-entry select {
+    padding: 7px 9px; border: 1.5px solid var(--border); border-radius: 5px; font-size: 0.82rem; width: 100%;
+  }
+  .portfolio-entry label { font-size: 0.7rem; color: #777; display: block; margin-bottom: 2px; }
+  .del-btn { background: var(--red-light); color: var(--red); border: none;
+             border-radius: 5px; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; font-weight: 700; }
+
+  /* GAUGE */
+  .gauge-bar { height: 12px; background: #e0e0e0; border-radius: 6px; overflow: hidden; margin: 4px 0; }
+  .gauge-fill { height: 100%; border-radius: 6px; transition: width .6s ease; }
+
+  /* FORMULA BOX */
+  .formula { font-family: monospace; font-size: 0.82rem; background: #1e1e1e; color: #98c379;
+             padding: 12px 16px; border-radius: 8px; line-height: 1.8; white-space: pre-wrap; }
+
+  @media(max-width:600px){
+    .tabs .tab { font-size: 0.7rem; padding: 10px 5px; }
+    .portfolio-entry { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📈 Simulateur d'Investissement BRVM</h1>
+  <p>Formation 15 — Cas pratique · Simulation de portefeuille · Calcul de gain/perte</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('sim1')">🧮 Simulation Simple</div>
+  <div class="tab" onclick="showTab('portfolio')">📊 Portefeuille</div>
+  <div class="tab" onclick="showTab('gainperte')">💹 Gain / Perte</div>
+  <div class="tab" onclick="showTab('formules')">📐 Formules</div>
+</div>
+
+<!-- ═══ TAB 1 : SIMULATION SIMPLE ═══════════════════════════════════════════ -->
+<div id="sim1" class="panel active">
+  <div class="card">
+    <div class="card-title">🎯 Cas pratique — Simulation d'un investissement</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Titre BRVM</label>
+        <select id="s1-titre" onchange="fillPreset()">
+          <option value="">-- Choisir --</option>
+          <option value="SONATEL">SONATEL (Télécoms)</option>
+          <option value="ECOBANK">ECOBANK CI (Banque)</option>
+          <option value="CORIS">CORIS BANK (Banque)</option>
+          <option value="PALMCI">PALMCI (Agro-ind.)</option>
+          <option value="SGBCI">SGBCI (Banque)</option>
+          <option value="custom">Autre titre...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Capital investi (FCFA)</label>
+        <input type="number" id="s1-capital" value="500000" min="10000">
+      </div>
+      <div class="form-group">
+        <label>Prix d'achat par action (FCFA)</label>
+        <input type="number" id="s1-prix-achat" value="15000" min="100">
+      </div>
+      <div class="form-group">
+        <label>Prix de vente par action (FCFA)</label>
+        <input type="number" id="s1-prix-vente" value="18500" min="100">
+      </div>
+      <div class="form-group">
+        <label>Dividende annuel / action (FCFA)</label>
+        <input type="number" id="s1-dividende" value="800" min="0">
+      </div>
+      <div class="form-group">
+        <label>Durée de détention (mois)</label>
+        <input type="number" id="s1-duree" value="24" min="1" max="120">
+      </div>
+      <div class="form-group">
+        <label>Frais de transaction (%)</label>
+        <input type="number" id="s1-frais" value="1" min="0" max="5" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>Taux IRVM dividendes (%)</label>
+        <input type="number" id="s1-irvm" value="15" min="0" max="30">
+      </div>
+      <div class="form-group">
+        <label>Taux impôt plus-value (%)</label>
+        <input type="number" id="s1-impot-pv" value="15" min="0" max="30">
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="calcSim1()">▶ Calculer</button>
+      <button class="btn btn-gold" onclick="resetSim1()">↺ Réinitialiser</button>
+    </div>
+  </div>
+
+  <div id="sim1-results" style="display:none;">
+    <div class="card">
+      <div class="card-title">📋 Résultats détaillés</div>
+      <div id="sim1-steps"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Synthèse</div>
+      <div class="results-grid" id="sim1-boxes"></div>
+      <div id="sim1-verdict" style="margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 2 : PORTEFEUILLE ════════════════════════════════════════════════ -->
+<div id="portfolio" class="panel">
+  <div class="card">
+    <div class="card-title">📊 Simulation de portefeuille diversifié</div>
+    <div class="info-box">Ajoutez jusqu'à 8 titres dans votre portefeuille. Renseignez le prix d'achat et le cours actuel pour simuler la performance globale.</div>
+    <div style="margin:14px 0 8px;">
+      <small style="color:#777;font-weight:600;">TITRE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; NB ACTIONS &nbsp; PRIX ACHAT (F) &nbsp; COURS ACTUEL (F) &nbsp; DIV/AN/ACTION (F)</small>
+    </div>
+    <div id="portfolio-entries"></div>
+    <button class="btn btn-primary btn-sm" onclick="addPortfolioEntry()" style="margin-top:8px;">+ Ajouter un titre</button>
+  </div>
+  <div style="text-align:center;margin:4px 0 16px;">
+    <button class="btn btn-primary" onclick="calcPortfolio()" style="min-width:180px;">▶ Calculer le portefeuille</button>
+  </div>
+  <div id="portfolio-results" style="display:none;">
+    <div class="card">
+      <div class="card-title">📈 Performance par titre</div>
+      <div class="tbl-wrap">
+        <table id="portfolio-table"></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💼 Bilan global du portefeuille</div>
+      <div class="results-grid" id="portfolio-boxes"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 3 : GAIN / PERTE ════════════════════════════════════════════════ -->
+<div id="gainperte" class="panel">
+  <div class="card">
+    <div class="card-title">💹 Calculateur de gain / perte — Scénarios comparés</div>
+    <div class="info-box">Comparez jusqu'à 3 scénarios d'investissement pour choisir la meilleure stratégie.</div>
+
+    <div id="scenarios-container">
+      <div class="form-grid" style="margin-top:14px;">
+        <div class="form-group"><label>Scénario</label><input type="text" id="sc1-nom" value="Scénario 1 — Long terme"></div>
+        <div class="form-group"><label>Capital (FCFA)</label><input type="number" id="sc1-cap" value="1000000"></div>
+        <div class="form-group"><label>Prix achat (FCFA)</label><input type="number" id="sc1-pa" value="10000"></div>
+        <div class="form-group"><label>Prix vente (FCFA)</label><input type="number" id="sc1-pv" value="14000"></div>
+        <div class="form-group"><label>Dividende/action/an (FCFA)</label><input type="number" id="sc1-div" value="600"></div>
+        <div class="form-group"><label>Durée (mois)</label><input type="number" id="sc1-dur" value="36"></div>
+      </div>
+      <hr style="margin:14px 0;border-color:#eee;">
+      <div class="form-grid">
+        <div class="form-group"><label>Scénario</label><input type="text" id="sc2-nom" value="Scénario 2 — Court terme"></div>
+        <div class="form-group"><label>Capital (FCFA)</label><input type="number" id="sc2-cap" value="1000000"></div>
+        <div class="form-group"><label>Prix achat (FCFA)</label><input type="number" id="sc2-pa" value="10000"></div>
+        <div class="form-group"><label>Prix vente (FCFA)</label><input type="number" id="sc2-pv" value="11200"></div>
+        <div class="form-group"><label>Dividende/action/an (FCFA)</label><input type="number" id="sc2-div" value="0"></div>
+        <div class="form-group"><label>Durée (mois)</label><input type="number" id="sc2-dur" value="4"></div>
+      </div>
+      <hr style="margin:14px 0;border-color:#eee;">
+      <div class="form-grid">
+        <div class="form-group"><label>Scénario</label><input type="text" id="sc3-nom" value="Scénario 3 — Dividendes"></div>
+        <div class="form-group"><label>Capital (FCFA)</label><input type="number" id="sc3-cap" value="1000000"></div>
+        <div class="form-group"><label>Prix achat (FCFA)</label><input type="number" id="sc3-pa" value="10000"></div>
+        <div class="form-group"><label>Prix vente (FCFA)</label><input type="number" id="sc3-pv" value="10500"></div>
+        <div class="form-group"><label>Dividende/action/an (FCFA)</label><input type="number" id="sc3-div" value="900"></div>
+        <div class="form-group"><label>Durée (mois)</label><input type="number" id="sc3-dur" value="24"></div>
+      </div>
+    </div>
+    <div style="margin-top:16px;text-align:center;">
+      <button class="btn btn-primary" onclick="calcScenarios()">▶ Comparer les scénarios</button>
+    </div>
+  </div>
+
+  <div id="scenarios-results" style="display:none;">
+    <div class="card">
+      <div class="card-title">🏆 Comparaison des scénarios</div>
+      <div class="tbl-wrap"><table id="scenarios-table"></table></div>
+      <div id="scenarios-winner" style="margin-top:12px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Rendement annualisé comparé</div>
+      <div id="scenarios-bars"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 4 : FORMULES ════════════════════════════════════════════════════ -->
+<div id="formules" class="panel">
+  <div class="card">
+    <div class="card-title">📐 Formules de calcul — Aide-mémoire</div>
+    <div class="formula">
+// ── 1. NOMBRE D'ACTIONS ACHETÉES ──────────────────────────────
+Nb actions = (Capital × (1 - Frais%)) / Prix d'achat
+
+// ── 2. PLUS-VALUE BRUTE ────────────────────────────────────────
+Plus-value brute = (Prix vente - Prix achat) × Nb actions
+
+// ── 3. DIVIDENDES ─────────────────────────────────────────────
+Dividendes bruts = Dividende/action × Nb actions × (Durée / 12)
+IRVM prélevé     = Dividendes bruts × 15%
+Dividendes nets  = Dividendes bruts × (1 - 15%)
+
+// ── 4. FRAIS DE TRANSACTION ───────────────────────────────────
+Frais achat = Capital × Frais%
+Frais vente = (Prix vente × Nb actions) × Frais%
+
+// ── 5. IMPÔT SUR PLUS-VALUE ───────────────────────────────────
+Impôt PV = Plus-value brute × 15%  (si positive)
+
+// ── 6. GAIN NET TOTAL ─────────────────────────────────────────
+Gain net = Plus-value brute + Dividendes nets
+           - Frais achat - Frais vente - Impôt PV
+
+// ── 7. RENDEMENT TOTAL ────────────────────────────────────────
+Rendement (%) = (Gain net / Capital) × 100
+
+// ── 8. RENDEMENT ANNUALISÉ ────────────────────────────────────
+Rendement annualisé = ((1 + Rendement/100)^(12/Durée) - 1) × 100
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏦 Rappel des taux BRVM / Côte d'Ivoire</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Prélèvement</th><th>Taux</th><th>Sur quoi ?</th><th>Qui prélève ?</th></tr>
+        <tr><td>IRVM (dividendes)</td><td>15%</td><td>Dividendes bruts</td><td>Société émettrice</td></tr>
+        <tr><td>IRVM (intérêts obligations État UEMOA)</td><td>6 - 13.5%</td><td>Intérêts perçus</td><td>Retenue à la source</td></tr>
+        <tr><td>Impôt sur plus-value (particuliers)</td><td>15 - 25%</td><td>Plus-value nette</td><td>DGI / contribuable</td></tr>
+        <tr><td>Commission SGI (courtage)</td><td>0.6 - 1%</td><td>Montant transaction</td><td>SGI</td></tr>
+        <tr><td>Taxe BRVM</td><td>0.15%</td><td>Montant transaction</td><td>BRVM</td></tr>
+        <tr><td>Taxe DC/BR</td><td>0.05%</td><td>Montant transaction</td><td>DC/BR</td></tr>
+        <tr><td>TVA sur commissions</td><td>18%</td><td>Commission SGI</td><td>État CI</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    ⚠️ <strong>Avertissement :</strong> Ces taux sont indicatifs et basés sur le Code Général des Impôts de Côte d'Ivoire. Ils peuvent évoluer chaque année avec la loi de finances. Consultez un conseiller fiscal pour votre situation personnelle.
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+// PRESETS
+// ═══════════════════════════════════════════════════════════
+const presets = {
+  SONATEL: { pa: 15000, div: 800 },
+  ECOBANK: { pa: 6500,  div: 350 },
+  CORIS:   { pa: 8000,  div: 500 },
+  PALMCI:  { pa: 9000,  div: 300 },
+  SGBCI:   { pa: 12000, div: 700 },
+};
+function fillPreset() {
+  const v = document.getElementById('s1-titre').value;
+  if (presets[v]) {
+    document.getElementById('s1-prix-achat').value = presets[v].pa;
+    document.getElementById('s1-dividende').value = presets[v].div;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// FORMAT
+// ═══════════════════════════════════════════════════════════
+function fmt(n) { return Math.round(n).toLocaleString('fr-FR') + ' FCFA'; }
+function pct(n) { return (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+function cls(n) { return n >= 0 ? 'pos' : 'neg'; }
+function fmtn(n) { return (n >= 0 ? '+' : '') + Math.round(n).toLocaleString('fr-FR') + ' FCFA'; }
+
+// ═══════════════════════════════════════════════════════════
+// SIM 1
+// ═══════════════════════════════════════════════════════════
+function calcSim1() {
+  const capital    = +document.getElementById('s1-capital').value;
+  const prixAchat  = +document.getElementById('s1-prix-achat').value;
+  const prixVente  = +document.getElementById('s1-prix-vente').value;
+  const dividende  = +document.getElementById('s1-dividende').value;
+  const duree      = +document.getElementById('s1-duree').value;
+  const fraisPct   = +document.getElementById('s1-frais').value / 100;
+  const irmvPct    = +document.getElementById('s1-irvm').value / 100;
+  const impotPv    = +document.getElementById('s1-impot-pv').value / 100;
+
+  const fraisAchat   = capital * fraisPct;
+  const capitalNet   = capital - fraisAchat;
+  const nbActions    = Math.floor(capitalNet / prixAchat);
+  const capitalInvesti = nbActions * prixAchat;
+
+  const pvBrute      = (prixVente - prixAchat) * nbActions;
+  const divBruts     = dividende * nbActions * (duree / 12);
+  const irvm         = divBruts * irmvPct;
+  const divNets      = divBruts - irvm;
+  const fraisVente   = prixVente * nbActions * fraisPct;
+  const impotSurPv   = pvBrute > 0 ? pvBrute * impotPv : 0;
+
+  const gainNet      = pvBrute + divNets - fraisAchat - fraisVente - impotSurPv;
+  const rendement    = (gainNet / capital) * 100;
+  const rendAnn      = (Math.pow(1 + rendement / 100, 12 / duree) - 1) * 100;
+
+  const steps = [
+    ['Capital investi', `${fmt(capital)} × (1 - ${(fraisPct*100).toFixed(1)}%) = capital net`, fmt(capitalNet)],
+    ['Nombre d\'actions', `${fmt(capitalNet)} ÷ ${fmt(prixAchat)} = actions`, `${nbActions} actions`],
+    ['Plus-value brute', `(${fmt(prixVente)} - ${fmt(prixAchat)}) × ${nbActions}`, fmtn(pvBrute)],
+    ['Dividendes bruts', `${fmt(dividende)} × ${nbActions} × ${(duree/12).toFixed(1)} an(s)`, fmt(divBruts)],
+    ['IRVM sur dividendes', `${fmt(divBruts)} × ${(irmvPct*100).toFixed(0)}%`, '- ' + fmt(irvm)],
+    ['Dividendes nets', '', fmt(divNets)],
+    ['Frais de vente', `${fmt(prixVente * nbActions)} × ${(fraisPct*100).toFixed(1)}%`, '- ' + fmt(fraisVente)],
+    ['Impôt sur plus-value', `${fmtn(pvBrute)} × ${(impotPv*100).toFixed(0)}%`, '- ' + fmt(impotSurPv)],
+    ['GAIN NET TOTAL', '', fmtn(gainNet)],
+  ];
+
+  let stepsHtml = '';
+  steps.forEach((s, i) => {
+    const isTotal = i === steps.length - 1;
+    stepsHtml += `<div class="step" style="${isTotal ? 'background:var(--gold-light);border-left:3px solid var(--gold);' : ''}">
+      <span class="step-label">${s[0]}</span>
+      <span class="step-calc">${s[1]}</span>
+      <span class="step-result ${cls(parseFloat(s[2].replace(/[^0-9.-]/g,'')) || 0)}">${s[2]}</span>
+    </div>`;
+  });
+  document.getElementById('sim1-steps').innerHTML = stepsHtml;
+
+  const boxes = [
+    ['box-gray', 'Actions achetées', nbActions + ' actions', ''],
+    ['box-blue', 'Plus-value brute', fmtn(pvBrute), ''],
+    ['box-green', 'Dividendes nets', '+' + fmt(divNets), 'IRVM inclus'],
+    [gainNet >= 0 ? 'box-green' : 'box-red', 'Gain net total', fmtn(gainNet), ''],
+    [rendement >= 0 ? 'box-gold' : 'box-red', 'Rendement total', pct(rendement), `sur ${duree} mois`],
+    [rendAnn >= 0 ? 'box-gold' : 'box-red', 'Rend. annualisé', pct(rendAnn), 'par an'],
+  ];
+  document.getElementById('sim1-boxes').innerHTML = boxes.map(b =>
+    `<div class="result-box ${b[0]}"><div class="label">${b[1]}</div><div class="value">${b[2]}</div><div class="sub">${b[3]}</div></div>`
+  ).join('');
+
+  const verdict = gainNet >= 0
+    ? `<div class="info-box">✅ <strong>Investissement rentable !</strong> Pour un capital de ${fmt(capital)}, vous réalisez un gain net de <strong>${fmt(gainNet)}</strong> en ${duree} mois, soit <strong>${pct(rendAnn)} par an</strong>.</div>`
+    : `<div class="warn-box">⚠️ <strong>Investissement en perte.</strong> La baisse du cours et/ou les frais entraînent une perte nette de <strong>${fmt(Math.abs(gainNet))}</strong>. Réévaluez votre stratégie.</div>`;
+  document.getElementById('sim1-verdict').innerHTML = verdict;
+
+  document.getElementById('sim1-results').style.display = 'block';
+}
+
+function resetSim1() {
+  document.getElementById('s1-capital').value    = 500000;
+  document.getElementById('s1-prix-achat').value = 15000;
+  document.getElementById('s1-prix-vente').value = 18500;
+  document.getElementById('s1-dividende').value  = 800;
+  document.getElementById('s1-duree').value      = 24;
+  document.getElementById('s1-frais').value      = 1;
+  document.getElementById('s1-irvm').value       = 15;
+  document.getElementById('s1-impot-pv').value   = 15;
+  document.getElementById('s1-results').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════════
+// PORTFOLIO
+// ═══════════════════════════════════════════════════════════
+let portfolioCount = 0;
+const portPresets = [
+  {name:'SONATEL', nb:50, pa:15000, ca:17200, div:800},
+  {name:'ECOBANK CI', nb:200, pa:6500, ca:7100, div:350},
+  {name:'CORIS BANK', nb:150, pa:8000, ca:9500, div:500},
+  {name:'PALMCI', nb:175, pa:9000, ca:7800, div:300},
+];
+
+function addPortfolioEntry(preset) {
+  if (portfolioCount >= 8) return;
+  portfolioCount++;
+  const id = portfolioCount;
+  const p = preset || {name:'', nb:100, pa:10000, ca:10000, div:500};
+  const div = document.createElement('div');
+  div.className = 'portfolio-entry';
+  div.id = `pe-${id}`;
+  div.innerHTML = `
+    <div><label>Titre</label><input type="text" id="pe${id}-name" value="${p.name}" placeholder="ex: SONATEL"></div>
+    <div><label>Nb actions</label><input type="number" id="pe${id}-nb" value="${p.nb}" min="1"></div>
+    <div><label>Prix achat (F)</label><input type="number" id="pe${id}-pa" value="${p.pa}" min="1"></div>
+    <div><label>Cours actuel (F)</label><input type="number" id="pe${id}-ca" value="${p.ca}" min="1"></div>
+    <div><label>Div./an/action (F)</label><input type="number" id="pe${id}-div" value="${p.div}" min="0"></div>
+    <button class="del-btn" onclick="document.getElementById('pe-${id}').remove()">×</button>`;
+  document.getElementById('portfolio-entries').appendChild(div);
+}
+
+function calcPortfolio() {
+  const entries = document.querySelectorAll('.portfolio-entry');
+  if (!entries.length) { alert('Ajoutez au moins un titre.'); return; }
+
+  let rows = [], totalInvesti = 0, totalActuel = 0, totalDiv = 0;
+
+  entries.forEach(e => {
+    const id = e.id.replace('pe-', '');
+    const name  = document.getElementById(`pe${id}-name`).value || 'Titre';
+    const nb    = +document.getElementById(`pe${id}-nb`).value;
+    const pa    = +document.getElementById(`pe${id}-pa`).value;
+    const ca    = +document.getElementById(`pe${id}-ca`).value;
+    const div   = +document.getElementById(`pe${id}-div`).value;
+
+    const investi = nb * pa;
+    const actuel  = nb * ca;
+    const pv      = actuel - investi;
+    const pvPct   = (pv / investi) * 100;
+    const divAn   = div * nb * 0.85; // net IRVM 15%
+
+    totalInvesti += investi;
+    totalActuel  += actuel;
+    totalDiv     += divAn;
+
+    rows.push({ name, nb, investi, actuel, pv, pvPct, divAn });
+  });
+
+  const pvGlobale = totalActuel - totalInvesti;
+  const pvPctGlobal = (pvGlobale / totalInvesti) * 100;
+  const gainGlobal  = pvGlobale + totalDiv;
+  const rdt = (gainGlobal / totalInvesti) * 100;
+
+  let tableHtml = `<tr>
+    <th>Titre</th><th>Nb</th><th>Val. investie</th><th>Val. actuelle</th>
+    <th>+/- Value</th><th>Evol.</th><th>Div. nets/an</th>
+  </tr>`;
+  rows.forEach(r => {
+    tableHtml += `<tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.nb}</td>
+      <td>${fmt(r.investi)}</td>
+      <td>${fmt(r.actuel)}</td>
+      <td class="${cls(r.pv)}">${fmtn(r.pv)}</td>
+      <td class="${cls(r.pvPct)}">${pct(r.pvPct)}</td>
+      <td class="pos">+${fmt(r.divAn)}</td>
+    </tr>`;
+  });
+  tableHtml += `<tr>
+    <td>TOTAL</td><td>—</td>
+    <td>${fmt(totalInvesti)}</td><td>${fmt(totalActuel)}</td>
+    <td class="${cls(pvGlobale)}">${fmtn(pvGlobale)}</td>
+    <td class="${cls(pvPctGlobal)}">${pct(pvPctGlobal)}</td>
+    <td class="pos">+${fmt(totalDiv)}</td>
+  </tr>`;
+  document.getElementById('portfolio-table').innerHTML = tableHtml;
+
+  const boxes = [
+    ['box-gray',  'Capital investi',    fmt(totalInvesti),   ''],
+    ['box-blue',  'Valeur actuelle',    fmt(totalActuel),    ''],
+    [cls(pvGlobale)==='pos'?'box-green':'box-red', 'Plus-values', fmtn(pvGlobale), pct(pvPctGlobal)],
+    ['box-green', 'Dividendes nets/an', '+' + fmt(totalDiv), 'Après IRVM 15%'],
+    [cls(gainGlobal)==='pos'?'box-gold':'box-red', 'Gain total estimé', fmtn(gainGlobal), ''],
+    [cls(rdt)==='pos'?'box-gold':'box-red', 'Rendement global', pct(rdt), 'PV + dividendes'],
+  ];
+  document.getElementById('portfolio-boxes').innerHTML = boxes.map(b =>
+    `<div class="result-box ${b[0]}"><div class="label">${b[1]}</div><div class="value">${b[2]}</div><div class="sub">${b[3]}</div></div>`
+  ).join('');
+
+  document.getElementById('portfolio-results').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCÉNARIOS
+// ═══════════════════════════════════════════════════════════
+function calcScenario(nom, cap, pa, pv, div, dur) {
+  const frais  = 0.01;
+  const irvm   = 0.15;
+  const impotPv= 0.15;
+
+  const fraisA   = cap * frais;
+  const capNet   = cap - fraisA;
+  const nb       = Math.floor(capNet / pa);
+  const pvBrute  = (pv - pa) * nb;
+  const divBruts = div * nb * (dur / 12);
+  const divNets  = divBruts * (1 - irvm);
+  const fraisV   = pv * nb * frais;
+  const ipv      = pvBrute > 0 ? pvBrute * impotPv : 0;
+  const gainNet  = pvBrute + divNets - fraisA - fraisV - ipv;
+  const rdt      = (gainNet / cap) * 100;
+  const rdtAnn   = (Math.pow(1 + rdt / 100, 12 / dur) - 1) * 100;
+  return { nom, cap, nb, pvBrute, divNets, gainNet, rdt, rdtAnn, dur };
+}
+
+function calcScenarios() {
+  const scs = [
+    calcScenario(
+      document.getElementById('sc1-nom').value,
+      +document.getElementById('sc1-cap').value,
+      +document.getElementById('sc1-pa').value,
+      +document.getElementById('sc1-pv').value,
+      +document.getElementById('sc1-div').value,
+      +document.getElementById('sc1-dur').value
+    ),
+    calcScenario(
+      document.getElementById('sc2-nom').value,
+      +document.getElementById('sc2-cap').value,
+      +document.getElementById('sc2-pa').value,
+      +document.getElementById('sc2-pv').value,
+      +document.getElementById('sc2-div').value,
+      +document.getElementById('sc2-dur').value
+    ),
+    calcScenario(
+      document.getElementById('sc3-nom').value,
+      +document.getElementById('sc3-cap').value,
+      +document.getElementById('sc3-pa').value,
+      +document.getElementById('sc3-pv').value,
+      +document.getElementById('sc3-div').value,
+      +document.getElementById('sc3-dur').value
+    ),
+  ];
+
+  let tableHtml = `<tr><th>Scénario</th><th>Capital</th><th>Nb actions</th>
+    <th>Plus-value brute</th><th>Dividendes nets</th><th>Gain net</th>
+    <th>Rendement total</th><th>Rend. annualisé</th></tr>`;
+  scs.forEach(s => {
+    tableHtml += `<tr>
+      <td><strong>${s.nom}</strong></td>
+      <td>${fmt(s.cap)}</td>
+      <td>${s.nb}</td>
+      <td class="${cls(s.pvBrute)}">${fmtn(s.pvBrute)}</td>
+      <td class="pos">+${fmt(s.divNets)}</td>
+      <td class="${cls(s.gainNet)}">${fmtn(s.gainNet)}</td>
+      <td class="${cls(s.rdt)}">${pct(s.rdt)}</td>
+      <td class="${cls(s.rdtAnn)}">${pct(s.rdtAnn)}/an</td>
+    </tr>`;
+  });
+  document.getElementById('scenarios-table').innerHTML = tableHtml;
+
+  // Winner
+  const best = scs.reduce((a, b) => a.rdtAnn > b.rdtAnn ? a : b);
+  document.getElementById('scenarios-winner').innerHTML =
+    `<div class="info-box">🏆 <strong>Meilleur rendement annualisé :</strong> <em>${best.nom}</em> avec <strong>${pct(best.rdtAnn)} / an</strong> et un gain net de ${fmtn(best.gainNet)}.</div>`;
+
+  // Bars
+  const maxRdt = Math.max(...scs.map(s => Math.abs(s.rdtAnn)));
+  document.getElementById('scenarios-bars').innerHTML = scs.map(s => {
+    const w = maxRdt > 0 ? (Math.abs(s.rdtAnn) / maxRdt) * 100 : 0;
+    const color = s.rdtAnn >= 0 ? 'var(--green-med)' : 'var(--red)';
+    return `<div style="margin:10px 0;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <strong>${s.nom}</strong>
+        <span class="${cls(s.rdtAnn)}">${pct(s.rdtAnn)} / an</span>
+      </div>
+      <div class="gauge-bar"><div class="gauge-fill" style="width:${w}%;background:${color};"></div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('scenarios-results').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+portPresets.forEach(p => addPortfolioEntry(p));
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11 — Quiz Module 2</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-bg">
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top nav-glass">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">
+        <span class="brand-dot"></span>
+        11
+      </a>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top:90px; padding-bottom:60px;">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <a href="felicitations.html" class="btn btn-sm btn-outline-info rounded-pill">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Retour
+          </a>
+          <div>
+            <div class="h5 fw-semibold mb-1">Quiz Module #2</div>
+            <div class="text-secondary small">Analyse Fondamentale BRVM</div>
+          </div>
+        </div>
+
+        <div class="card p-4 mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <h1 id="quizTitle" class="h3 fw-bold mb-1">Quiz — Analyse Fondamentale BRVM</h1>
+              <div id="quizSubtitle" class="text-secondary">Question 1 sur 10 • Répondu: 0/10</div>
+            </div>
+            <div class="text-center">
+              <div id="quizNumber" class="h5 fw-semibold text-info mb-2">Quiz #M2</div>
+              <div class="small text-secondary">Module 2</div>
+            </div>
+          </div>
+
+          <div class="progress mb-4" style="height: 8px;">
+            <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+
+          <div id="quizArea" class="mb-4">
+            <!-- Questions will be rendered here -->
+          </div>
+
+          <div id="resultArea" class="d-none">
+            <!-- Results will be shown here -->
+          </div>
+
+          <div class="d-flex justify-content-between gap-2">
+            <button id="prevBtn" class="btn btn-outline-light rounded-pill" disabled>
+              <i class="fa-solid fa-chevron-left me-2"></i>
+              Précédent
+            </button>
+            <div class="d-flex gap-2">
+              <button id="nextBtn" class="btn btn-primary rounded-pill">
+                Suivant
+                <i class="fa-solid fa-chevron-right ms-2"></i>
+              </button>
+              <button id="finishBtn" class="btn btn-success rounded-pill d-none">
+                <i class="fa-solid fa-flag-checkered me-2"></i>
+                Terminer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-inline info">
+          <div class="fw-semibold mb-2"><i class="fa-solid fa-info-circle me-2"></i>Quiz Module 2</div>
+          <div>Ce quiz teste tes connaissances en analyse fondamentale des entreprises cotées à la BRVM.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (function(){
+      const $ = (sel) => document.querySelector(sel);
+
+      let index = 0;
+      let answers = [];
+
+      // Banque de questions Module 2 - Analyse Fondamentale
+      const questions = [
+        {
+          q: "L'analyse fondamentale étudie principalement :",
+          options: [
+            "Les graphiques de prix",
+            "Les volumes de transactions",
+            "La santé financière et la valeur intrinsèque d'une entreprise",
+            "Les sentiments du marché"
+          ],
+          answerIndex: 2
+        },
+        {
+          q: "Le bilan montre :",
+          options: [
+            "Les revenus et dépenses sur une période",
+            "Les actifs, passifs et capitaux propres à un moment donné",
+            "Les flux de trésorerie",
+            "La rentabilité de l'entreprise"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Le PER (Price Earnings Ratio) mesure :",
+          options: [
+            "L'endettement de l'entreprise",
+            "La rentabilité des capitaux propres",
+            "Le nombre d'années de bénéfices pour rembourser le prix de l'action",
+            "La liquidité de l'action"
+          ],
+          answerIndex: 2
+        },
+        {
+          q: "Un PER élevé indique généralement :",
+          options: [
+            "L'action est sous-évaluée",
+            "L'action est surévaluée ou attend une forte croissance",
+            "L'entreprise est endettée",
+            "L'entreprise est en difficulté"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Le ratio dette/capitaux propres mesure :",
+          options: [
+            "La rentabilité",
+            "La liquidité",
+            "Le niveau d'endettement",
+            "La croissance"
+          ],
+          answerIndex: 2
+        },
+        {
+          q: "La méthode DCF (Discounted Cash Flow) évalue :",
+          options: [
+            "La valeur comptable",
+            "La valeur actuelle des flux de trésorerie futurs",
+            "La valeur boursière",
+            "La valeur patrimoniale"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Le compte de résultat montre :",
+          options: [
+            "La situation financière à un instant T",
+            "Les revenus, charges et bénéfices sur une période",
+            "Les flux de trésorerie",
+            "La structure du capital"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Le ROE (Return on Equity) mesure :",
+          options: [
+            "La rentabilité des actifs",
+            "La rentabilité des capitaux propres",
+            "La marge bénéficiaire",
+            "Le rendement du dividende"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "L'analyse sectorielle sert à :",
+          options: [
+            "Prédire les mouvements de prix",
+            "Comparer l'entreprise à ses concurrents du même secteur",
+            "Calculer les ratios financiers",
+            "Mesurer la liquidité"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Pour la BRVM, l'analyse fondamentale doit tenir compte :",
+          options: [
+            "Seulement des données internationales",
+            "Uniquement des ratios standards",
+            "Du contexte économique régional et des spécificités locales",
+            "Seulement des prix des actions"
+          ],
+          answerIndex: 2
+        }
+      ];
+
+      function renderQuestion() {
+        const q = questions[index];
+        const html = `
+          <div class="mb-4">
+            <h3 class="h5 fw-semibold mb-3">Question ${index + 1}</h3>
+            <p class="mb-4">${q.q}</p>
+            <div class="vstack gap-2">
+              ${q.options.map((opt, i) => `
+                <button class="btn btn-outline-light text-start rounded-pill p-3 ${answers[index] === i ? 'btn-info' : ''}" data-index="${i}">
+                  <span class="badge bg-secondary rounded-pill me-2">${String.fromCharCode(65 + i)}</span>
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        $('#quizArea').innerHTML = html;
+
+        // Attacher les écouteurs
+        document.querySelectorAll('#quizArea button[data-index]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const optionIndex = parseInt(btn.dataset.index);
+            answers[index] = optionIndex;
+            renderQuestion();
+          });
+        });
+      }
+
+      function renderProgress() {
+        const total = questions.length;
+        const current = index + 1;
+        const done = answers.filter(x => x !== null).length;
+        
+        $('#progressText') && ($('#progressText').textContent = `${current}/${total}`);
+        $('#progressBar') && ($('#progressBar').style.width = `${Math.round((current / total) * 100)}%`);
+        $('#quizSubtitle') && ($('#quizSubtitle').textContent = `Question ${current} sur ${total} • Répondu: ${done}/${total}`);
+      }
+
+      function updateNavButtons() {
+        const prevBtn = $('#prevBtn');
+        const nextBtn = $('#nextBtn');
+        const finishBtn = $('#finishBtn');
+
+        prevBtn.disabled = index === 0;
+        
+        if (index === questions.length - 1) {
+          nextBtn.classList.add('d-none');
+          finishBtn.classList.remove('d-none');
+        } else {
+          nextBtn.classList.remove('d-none');
+          finishBtn.classList.add('d-none');
+        }
+      }
+
+      function calculateScore() {
+        let correct = 0;
+        questions.forEach((q, i) => {
+          if (answers[i] === q.answerIndex) correct++;
+        });
+        return Math.round((correct / questions.length) * 100);
+      }
+
+      function finishQuiz() {
+        const score = calculateScore();
+        
+        // Sauvegarde
+        const scores = window.BRVM11?.getQuizScores?.() || {};
+        scores['module-2'] = score;
+        window.BRVM11?.setQuizScores?.(scores);
+
+        const completed = window.BRVM11?.getCompletedSet?.() || new Set();
+        completed.add('module-2');
+        window.BRVM11?.setCompletedSet?.(completed);
+
+        $('#resultArea').classList.remove('d-none');
+        $('#resultArea').innerHTML = `
+          <div class="alert-inline success">
+            <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-check me-2"></i>Module 2 Terminé</div>
+            <div>Ton score : <span class="text-info fw-semibold">${score}%</span></div>
+            <div class="small text-secondary mt-2">Analyse Fondamentale BRVM maîtrisée</div>
+          </div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <a class="btn btn-primary rounded-pill" href="felicitations.html">
+              <i class="fa-solid fa-arrow-left me-2"></i>
+              Voir les autres modules
+            </a>
+            <a class="btn btn-outline-info rounded-pill" href="MODULE_02_Analyse_Fondamentale_BRVM.pdf" target="_blank" rel="noopener">
+              <i class="fa-solid fa-file-pdf me-2"></i>
+              Relire le PDF
+            </a>
+            <button class="btn btn-outline-light rounded-pill" onclick="location.reload()">
+              <i class="fa-solid fa-redo me-2"></i>
+              Refaire le quiz
+            </button>
+          </div>
+        `;
+
+        $('#quizArea').innerHTML = '';
+        $('#prevBtn').disabled = true;
+        $('#nextBtn').classList.add('d-none');
+        $('#finishBtn').classList.add('d-none');
+      }
+
+      // Navigation
+      $('#prevBtn')?.addEventListener('click', () => {
+        if (index > 0) {
+          index--;
+          renderQuestion();
+          renderProgress();
+          updateNavButtons();
+        }
+      });
+
+      $('#nextBtn')?.addEventListener('click', () => {
+        if (index < questions.length - 1) {
+          index++;
+          renderQuestion();
+          renderProgress();
+          updateNavButtons();
+        }
+      });
+
+      $('#finishBtn')?.addEventListener('click', finishQuiz);
+
+      // Initialisation
+      index = 0;
+      answers = new Array(questions.length).fill(null);
+      
+      if (questions.length > 0) {
+        setTimeout(() => {
+          renderQuestion();
+          renderProgress();
+          updateNavButtons();
+        }, 100);
+      }
+    })();
+  </script>
+</body>
+</html>

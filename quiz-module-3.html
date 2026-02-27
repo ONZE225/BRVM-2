@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11 — Quiz Module 3</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-bg">
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top nav-glass">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">
+        <span class="brand-dot"></span>
+        11
+      </a>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top:90px; padding-bottom:60px;">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <a href="felicitations.html" class="btn btn-sm btn-outline-info rounded-pill">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Retour
+          </a>
+          <div>
+            <div class="h5 fw-semibold mb-1">Quiz Module #3</div>
+            <div class="text-secondary small">Gestion de Portefeuille BRVM</div>
+          </div>
+        </div>
+
+        <div class="card p-4 mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <h1 id="quizTitle" class="h3 fw-bold mb-1">Quiz — Gestion de Portefeuille BRVM</h1>
+              <div id="quizSubtitle" class="text-secondary">Question 1 sur 10 • Répondu: 0/10</div>
+            </div>
+            <div class="text-center">
+              <div id="quizNumber" class="h5 fw-semibold text-info mb-2">Quiz #M3</div>
+              <div class="small text-secondary">Module 3</div>
+            </div>
+          </div>
+
+          <div class="progress mb-4" style="height: 8px;">
+            <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+
+          <div id="quizArea" class="mb-4">
+            <!-- Questions will be rendered here -->
+          </div>
+
+          <div id="resultArea" class="d-none">
+            <!-- Results will be shown here -->
+          </div>
+
+          <div class="d-flex justify-content-between gap-2">
+            <button id="prevBtn" class="btn btn-outline-light rounded-pill" disabled>
+              <i class="fa-solid fa-chevron-left me-2"></i>
+              Précédent
+            </button>
+            <div class="d-flex gap-2">
+              <button id="nextBtn" class="btn btn-primary rounded-pill">
+                Suivant
+                <i class="fa-solid fa-chevron-right ms-2"></i>
+              </button>
+              <button id="finishBtn" class="btn btn-success rounded-pill d-none">
+                <i class="fa-solid fa-flag-checkered me-2"></i>
+                Terminer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-inline info">
+          <div class="fw-semibold mb-2"><i class="fa-solid fa-info-circle me-2"></i>Quiz Module 3</div>
+          <div>Ce quiz évalue ta maîtrise de la gestion de portefeuille et des stratégies d'investissement.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (function(){
+      const $ = (sel) => document.querySelector(sel);
+
+      let index = 0;
+      let answers = [];
+
+      // Banque de questions Module 3 - Gestion de Portefeuille
+      const questions = [
+        {
+          q: "La diversification d'un portefeuille sert à :",
+          options: [
+            "Maximiser le rendement",
+            "Réduire le risque sans sacrifier trop de rendement",
+            "Augmenter la volatilité",
+            "Concentrer les investissements"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "La théorie moderne du portefeuille a été développée par :",
+          options: [
+            "Warren Buffett",
+            "Harry Markowitz",
+            "Benjamin Graham",
+            "John Maynard Keynes"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "L'optimisation de portefeuille selon Markowitz vise à :",
+          options: [
+            "Maximiser uniquement le rendement",
+            "Minimiser uniquement le risque",
+            "Trouver le meilleur compromis rendement/risque",
+            "Investir uniquement dans des obligations"
+          ],
+          answerIndex: 2
+        },
+        {
+          q: "Le Sharpe ratio mesure :",
+          options: [
+            "Le rendement absolu",
+            "Le rendement ajusté au risque",
+            "La volatilité",
+            "L'alpha du portefeuille"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "L'allocation stratégique d'actifs est :",
+          options: [
+            "À court terme",
+            "À long terme et peu fréquente",
+            "Quotidienne",
+            "Hebdomadaire"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Le rebalancement d'un portefeuille consiste à :",
+          options: [
+            "Vendre tout et recommencer",
+            "Réajuster les pondérations pour revenir aux allocations cibles",
+            "Acheter uniquement des actions",
+            "Augmenter le risque"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "La frontière efficiente représente :",
+          options: [
+            "Les portefeuilles avec le risque maximal",
+            "Les portefeuilles offrant le meilleur rendement pour un risque donné",
+            "Seulement les portefeuilles d'obligations",
+            "Les portefeuilles les plus volatils"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Le tracking error mesure :",
+          options: [
+            "Le rendement absolu",
+            "L'écart de performance par rapport à un benchmark",
+            "La volatilité du marché",
+            "Le coût de transaction"
+          ],
+          answerIndex: 1
+        },
+        {
+          q: "Pour la BRVM, la gestion de portefeuille doit considérer :",
+          options: [
+            "Seulement les actions internationales",
+            "Uniquement les devises étrangères",
+            "Les spécificités du marché ouest-africain et la liquidité",
+            "Seulement les obligations d'État"
+          ],
+          answerIndex: 2
+        },
+        {
+          q: "Le risk management en portefeuille inclut :",
+          options: [
+            "Seulement l'analyse technique",
+            "Uniquement les fondamentaux",
+            "La diversification, le stop-loss et la surveillance des risques",
+            "L'achat systématique sans contrôle"
+          ],
+          answerIndex: 2
+        }
+      ];
+
+      function renderQuestion() {
+        const q = questions[index];
+        const html = `
+          <div class="mb-4">
+            <h3 class="h5 fw-semibold mb-3">Question ${index + 1}</h3>
+            <p class="mb-4">${q.q}</p>
+            <div class="vstack gap-2">
+              ${q.options.map((opt, i) => `
+                <button class="btn btn-outline-light text-start rounded-pill p-3 ${answers[index] === i ? 'btn-info' : ''}" data-index="${i}">
+                  <span class="badge bg-secondary rounded-pill me-2">${String.fromCharCode(65 + i)}</span>
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        $('#quizArea').innerHTML = html;
+
+        // Attacher les écouteurs
+        document.querySelectorAll('#quizArea button[data-index]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const optionIndex = parseInt(btn.dataset.index);
+            answers[index] = optionIndex;
+            renderQuestion();
+          });
+        });
+      }
+
+      function renderProgress() {
+        const total = questions.length;
+        const current = index + 1;
+        const done = answers.filter(x => x !== null).length;
+        
+        $('#progressText') && ($('#progressText').textContent = `${current}/${total}`);
+        $('#progressBar') && ($('#progressBar').style.width = `${Math.round((current / total) * 100)}%`);
+        $('#quizSubtitle') && ($('#quizSubtitle').textContent = `Question ${current} sur ${total} • Répondu: ${done}/${total}`);
+      }
+
+      function updateNavButtons() {
+        const prevBtn = $('#prevBtn');
+        const nextBtn = $('#nextBtn');
+        const finishBtn = $('#finishBtn');
+
+        prevBtn.disabled = index === 0;
+        
+        if (index === questions.length - 1) {
+          nextBtn.classList.add('d-none');
+          finishBtn.classList.remove('d-none');
+        } else {
+          nextBtn.classList.remove('d-none');
+          finishBtn.classList.add('d-none');
+        }
+      }
+
+      function calculateScore() {
+        let correct = 0;
+        questions.forEach((q, i) => {
+          if (answers[i] === q.answerIndex) correct++;
+        });
+        return Math.round((correct / questions.length) * 100);
+      }
+
+      function finishQuiz() {
+        const score = calculateScore();
+        
+        // Sauvegarde
+        const scores = window.BRVM11?.getQuizScores?.() || {};
+        scores['module-3'] = score;
+        window.BRVM11?.setQuizScores?.(scores);
+
+        const completed = window.BRVM11?.getCompletedSet?.() || new Set();
+        completed.add('module-3');
+        window.BRVM11?.setCompletedSet?.(completed);
+
+        $('#resultArea').classList.remove('d-none');
+        $('#resultArea').innerHTML = `
+          <div class="alert-inline success">
+            <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-check me-2"></i>Module 3 Terminé</div>
+            <div>Ton score : <span class="text-info fw-semibold">${score}%</span></div>
+            <div class="small text-secondary mt-2">Gestion de Portefeuille BRVM maîtrisée</div>
+          </div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <a class="btn btn-primary rounded-pill" href="felicitations.html">
+              <i class="fa-solid fa-arrow-left me-2"></i>
+              Voir les autres modules
+            </a>
+            <a class="btn btn-outline-info rounded-pill" href="MODULE_03_Gestion_Portefeuille_BRVM.pdf" target="_blank" rel="noopener">
+              <i class="fa-solid fa-file-pdf me-2"></i>
+              Relire le PDF
+            </a>
+            <button class="btn btn-outline-light rounded-pill" onclick="location.reload()">
+              <i class="fa-solid fa-redo me-2"></i>
+              Refaire le quiz
+            </button>
+          </div>
+        `;
+
+        $('#quizArea').innerHTML = '';
+        $('#prevBtn').disabled = true;
+        $('#nextBtn').classList.add('d-none');
+        $('#finishBtn').classList.add('d-none');
+
+        // Message final spécial après le module 3
+        setTimeout(() => {
+          alert('🎉 FÉLICITATIONS EXPERT !\n\nTu as terminé les 3 modules avancés BRVM :\n\n✅ Analyse Technique\n✅ Analyse Fondamentale\n✅ Gestion de Portefeuille\n\nTu es maintenant un véritable expert des marchés financiers africains !\n\nBravo pour ton parcours exceptionnel !');
+        }, 2000);
+      }
+
+      // Navigation
+      $('#prevBtn')?.addEventListener('click', () => {
+        if (index > 0) {
+          index--;
+          renderQuestion();
+          renderProgress();
+          updateNavButtons();
+        }
+      });
+
+      $('#nextBtn')?.addEventListener('click', () => {
+        if (index < questions.length - 1) {
+          index++;
+          renderQuestion();
+          renderProgress();
+          updateNavButtons();
+        }
+      });
+
+      $('#finishBtn')?.addEventListener('click', finishQuiz);
+
+      // Initialisation
+      index = 0;
+      answers = new Array(questions.length).fill(null);
+      
+      if (questions.length > 0) {
+        setTimeout(() => {
+          renderQuestion();
+          renderProgress();
+          updateNavButtons();
+        }, 100);
+      }
+    })();
+  </script>
+</body>
+</html>
